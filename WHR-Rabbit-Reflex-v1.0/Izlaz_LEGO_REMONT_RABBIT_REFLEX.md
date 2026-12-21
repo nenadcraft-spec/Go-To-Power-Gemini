@@ -31,7 +31,7 @@ Beta i Beta-1.2 direktno referenciraju lokalni `sound/lobby-music.wav`, ali njih
 
 ## Šta se promenilo u igri
 
-- Prva meta je uvek beli zec. Boja nije jedini signal: bonusi i pretnje imaju različite siluete, a opasne mete isprekidan obod.
+- Prva meta je uvek beli zec. Klikabilna površina ima punu veličinu od pojavljivanja; ne raste tokom ulazne animacije. Boja nije jedini signal: bonusi i pretnje imaju različite siluete, a opasne mete isprekidan obod.
 - Pozicija se bira tako da meta stane u tablu i ne preklopi aktivnu. Ako nema mesta, redovni raspored pokušava ponovo sledećim taktom. Portal i klon mogu da koriste traženu poziciju samo ako je slobodna; inače dobijaju slobodnu poziciju iz redovnog izbora.
 - Beli zec dobija kraći rok kako nivo raste, sa donjom granicom od 720 ms. Zadržani su start od 60 s, 3 početna života, bonusi, crni/beli haker, crna rupa, nivoi i muzika.
 - Prazan klik utiče na preciznost. Pogađanje pretnje prekida combo; nestanak bonus mete nije kazna. Desni/srednji klik ne tretiraju se kao pogodak.

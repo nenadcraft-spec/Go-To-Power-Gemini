@@ -634,7 +634,7 @@ class Game {
     }
 
     const button = document.createElement("button");
-    button.className = `target target--${type}`;
+    button.className = `target target--${type} is-spawned`;
     if (type === "hacker" && options.isClone) {
       button.classList.add("is-hacker-clone");
     }
@@ -663,10 +663,6 @@ class Game {
 
     this.e.layer.appendChild(button);
     this.playSpawnSound(type);
-
-    requestAnimationFrame(() => {
-      button.classList.add("is-spawned");
-    });
 
     const target = {
       element: button,

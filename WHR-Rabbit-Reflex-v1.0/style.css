@@ -3362,3 +3362,11 @@ button {
   }
   .virus-layer, .anti-cheat-wave, #particleCanvas { display: none !important; }
 }
+
+/* The clickable area is ready immediately; only the model's paint fades in. */
+.target.is-spawned:not(.is-hit):not(.is-expiring):not(.is-anti-cheat-deleted) {
+  animation: none;
+  transform: translate(-50%, -50%);
+}
+.target.is-spawned .target__model { animation: reflex-model-in .11s ease-out both; }
+@keyframes reflex-model-in { from { opacity: .78; } to { opacity: 1; } }
