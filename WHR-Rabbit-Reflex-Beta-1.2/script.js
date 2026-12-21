@@ -2159,7 +2159,7 @@ class ComboDirector {
     this.good = new Set(['rabbit','golden','freeze','life','hero']);
     this.colors = {rabbit:'#00f5ff',golden:'#ffd34d',freeze:'#2478ff',life:'#55ffb8',hero:'#fff4dc'};
     this.labels = {rabbit:'OBIČAN ZEC',golden:'ZLATNI ZEC',freeze:'PLAVI ANOMALY',life:'EXTRA LIFE',hero:'BELI HAKER',redrabbit:'CRVENI ZEC',decoy:'BEZBOJNI VIRUS',net:'CYBER NET',hacker:'CRNI HAKER',blackhole:'CRNA RUPA'};
-    this.fx = 'arcade'; this.palette = 'aurora';
+    this.fx = 'arcade'; this.palette = 'aurora'; this.voiceEnabled = true; this.currentUtterance = null;
     this.bind(); this.wrap(); this.clear();
   }
   later(fn, ms) { const id=setTimeout(()=>{this.timers.delete(id);fn();},ms);this.timers.add(id);return id; }
@@ -2180,6 +2180,13 @@ class ComboDirector {
       catch{focusForPhone();this.toast('Fullscreen nije dozvoljen. FOKUS ARENE ostaje dostupan.');}};
     const syncFull=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);full.textContent=on?'IZAĐI IZ CELOG EKRANA':'CEO EKRAN';full.setAttribute('aria-pressed',String(on));if(!on&&!focusBeforeFullscreen){document.body.classList.remove('mix-focus');focus.textContent='FOKUS ARENE';focus.setAttribute('aria-pressed','false');}};
     document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);
+    const voice=document.createElement('button');voice.id='mixVoice';voice.type='button';voice.textContent='GLAS ON';voice.setAttribute('aria-pressed','true');document.querySelector('.combo-console').append(voice);
+    const availableVoice='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    if(availableVoice){const refreshVoiceStatus=()=>{const voices=window.speechSynthesis.getVoices();voice.title=voices.length?'Govorne najave koriste glasove dostupne na uređaju.':'Pregledač još nije prijavio glasove; govorne najave možda nisu dostupne.';};refreshVoiceStatus();window.speechSynthesis.addEventListener?.('voiceschanged',refreshVoiceStatus);}
+    if(!availableVoice){this.voiceEnabled=false;voice.textContent='GLAS NEDOSTUPAN';voice.disabled=true;voice.setAttribute('aria-pressed','false');}
+    voice.onclick=()=>{this.voiceEnabled=!this.voiceEnabled;voice.textContent=this.voiceEnabled?'GLAS ON':'GLAS OFF';voice.setAttribute('aria-pressed',String(this.voiceEnabled));if(!this.voiceEnabled)window.speechSynthesis?.cancel();else this.announce('Combo voice ready',3);};
+    this.g.e.sound.addEventListener('click',()=>{if(!this.g.audio.enabled)window.speechSynthesis?.cancel();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)window.speechSynthesis?.cancel();});
     let resizePending=false;
     new ResizeObserver(()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;const r=this.g.e.stage.getBoundingClientRect();for(const target of this.g.targets.values()){const m=target.size/2+12;target.x=clamp(target.x,m,Math.max(m,r.width-m));target.y=clamp(target.y,m,Math.max(m,r.height-m));target.element.style.left=target.x+'px';target.element.style.top=target.y+'px';}});}).observe(this.g.e.stage);
     const panel=document.createElement('section');panel.id='mixWorkshop';panel.className='mix-workshop';
@@ -2209,7 +2216,7 @@ class ComboDirector {
       try{original(id,type,button,x,y);}finally{g.audio.level=oldLevelSound;}
       if(good){if(bonus)g.score+=Math.max(0,g.score-before);d.history.push(type);d.history=d.history.slice(-3);d.pulse(x,y,d.colors[type]);
         if(d.milestone)d.celebrate(d.title(d.chain),`NIZ ${d.chain} · ${d.active?'2× POENI':'REFLEX FLOW'}`,d.chain);
-        if(d.history.length===3&&new Set(d.history).size===3){const award=250*(d.active?2:1);g.score+=award;d.magic++;d.history=[];d.toast(`ENIGMA COMBO · 3 BOJE · +${award}`);d.pulse(x,y,'#e99bff',true);}
+        if(d.history.length===3&&new Set(d.history).size===3){const award=250*(d.active?2:1);g.score+=award;d.magic++;d.history=[];d.toast(`ENIGMA COMBO · 3 BOJE · +${award}`);if(g.audio.enabled){g.audio.tone(880,.10,'sine',1320);d.later(()=>{if(g.audio.enabled)g.audio.tone(1320,.16,'sine',1760);},85);}d.pulse(x,y,'#e99bff',true);}
       }
       if(d.active)g.music?.setIntensity(10);g.update();d.render();
       if(d.workshop)d.note(`${d.labels[type]||type} · ${good?'pogodak':'aktivirana pretnja'} · niz ${d.chain}`);
@@ -2217,7 +2224,7 @@ class ComboDirector {
     wrap('miss',(original,id)=>{if(g.state==='playing'&&!g.isTutorial&&g.targets.get(id)?.type==='rabbit')d.breakChain();if(d.workshop){g.lives=CONFIG.maxLives;g.timeLeft=9999;}original(id);d.render();});
     wrap('emptyTap',original=>{if(g.state!=='playing'||g.isTutorial)return;d.breakChain();original();});
     wrap('loop',(original,time)=>{if(g.state==='playing'){if(d.workshop){g.timeLeft=9999;g.lives=CONFIG.maxLives;}d.tick(time);}original(time);if(d.workshop)g.e.time.textContent='LAB';});
-    wrap('pause',original=>{if(g.state==='playing')d.pauseAt=performance.now();original();});
+    wrap('pause',original=>{if(g.state==='playing')d.pauseAt=performance.now();window.speechSynthesis?.cancel();original();});
     wrap('resume',original=>{if(g.state==='paused'&&d.pauseAt&&d.active)d.until+=performance.now()-d.pauseAt;d.pauseAt=0;original();if(d.workshop){['goodSpawnTimer','hazardSpawnTimer','hackerSpawnTimer','heroSpawnTimer','blackHoleSpawnTimer'].forEach(k=>clearTimeout(g[k]));}});
     wrap('levelUp',original=>{original();if(d.active)g.music?.setIntensity(10);});
     wrap('reset',original=>{original();d.clear();});
@@ -2226,11 +2233,12 @@ class ComboDirector {
   }
   title(n) { return n>=2000?'ABRAKADABRA MASTER COMBO':n>=34?'MASTER COMBO':n>=10?'WHITE HAT OVERDRIVE':n>=5?'MEGA COMBO':'SUPER COMBO'; }
   clear() {
+    window.speechSynthesis?.cancel();
     for(const id of this.timers)clearTimeout(id);this.timers.clear();this.chain=0;this.best=0;this.magic=0;this.history=[];this.active=false;this.until=0;this.pauseAt=0;
     this.g.e.stage.classList.remove('mix-overdrive','mix-impact');this.g.e.stage.dataset.comboTier='0';
     document.getElementById('comboBanner').classList.remove('is-active');document.getElementById('comboToast').classList.remove('is-active');document.getElementById('comboSparks').replaceChildren();this.render();
   }
-  stop(){this.active=false;this.until=0;this.g.e.stage.classList.remove('mix-overdrive');this.g.music?.setIntensity(this.g.level);this.render();}
+  stop(){window.speechSynthesis?.cancel();this.active=false;this.until=0;this.g.e.stage.classList.remove('mix-overdrive');this.g.music?.setIntensity(this.g.level);this.render();}
   activate(){this.active=true;this.until=performance.now()+5000;this.g.e.stage.classList.add('mix-overdrive');this.g.music?.setIntensity(10);}
   breakChain(){this.chain=0;this.history=[];this.render();}
   tick(now){if(this.active&&now>=this.until)this.stop();this.render(now);}
@@ -2252,11 +2260,22 @@ class ComboDirector {
     const b=document.getElementById('comboBanner');b.classList.remove('is-active');void b.offsetWidth;
     document.getElementById('mixEyebrow').textContent=n>=2000?'WHR · BEYOND THE LIMIT':n>=34?'WHR · MASTER CLASS':'WHR · COMBO SYSTEM';
     document.getElementById('mixTitle').textContent=title;document.getElementById('mixSubtitle').textContent=sub;b.dataset.rank=String(n);b.classList.add('is-active');
-    this.g.music?.duck(320,.45);
+    this.g.music?.duck(320,.45);this.announce(title,n);
     const notes=n>=34?[523,659,784,1047]:n>=10?[440,660,880]:[440,660];
     notes.forEach((freq,i)=>this.later(()=>{if(this.g.audio.enabled)this.g.audio.tone(freq,.12,'triangle',freq*1.02);},i*60));
     if(this.fx!=='calm'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){this.fireworks(n>=34?28:12);}
     this.later(()=>b.classList.remove('is-active'),2400);
+  }
+  announce(title,rank){
+    if(!this.voiceEnabled||!this.g.audio.enabled||!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
+    const engine=window.speechSynthesis;engine.cancel();
+    const utterance=new SpeechSynthesisUtterance(title.replace('ABRAKADABRA','Abracadabra'));
+    const voices=engine.getVoices();const voice=voices.find(v=>v.lang.toLowerCase().startsWith('en')&&v.localService)||voices.find(v=>v.lang.toLowerCase().startsWith('en'));
+    if(voice)utterance.voice=voice;utterance.lang='en-US';utterance.rate=rank>=34?.88:.98;utterance.pitch=rank>=34?.78:1.04;utterance.volume=.85;
+    utterance.onstart=()=>this.g.music?.duck(2300,.25);
+    utterance.onend=()=>this.g.music?.updateMasterVolume();
+    utterance.onerror=event=>{if(!['canceled','interrupted'].includes(event.error))document.getElementById('mixVoice').title='Govorni izlaz nije dostupan. Zvučni efekti ostaju aktivni.';this.g.music?.updateMasterVolume();};
+    this.currentUtterance=utterance;engine.speak(utterance);
   }
   pulse(x,y,color,magic=false){
     const layer=document.getElementById('comboImpact'),r=document.createElement('i');r.className='mix-hit-ring';r.style.left=x+'px';r.style.top=y+'px';r.style.setProperty('--pulse',color);layer.append(r);this.later(()=>r.remove(),650);
