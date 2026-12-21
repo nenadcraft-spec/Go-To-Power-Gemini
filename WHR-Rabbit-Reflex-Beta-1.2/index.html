@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     >
     <meta
         name="description"
-        content="WHR Rabbit Reflex v1.5 Beta 1.2 - System Breach Protocol by White Hat Rabbit Studios."
+        content="WHR Rabbit Reflex · COMBO MIX - System Breach Protocol by White Hat Rabbit Studios."
     >
     <meta name="theme-color" content="#050714">
 
-    <title>WHR Rabbit Reflex v1.5 Beta 1.2</title>
+    <title>WHR Rabbit Reflex · COMBO MIX</title>
 
-    <link rel="stylesheet" href="style.css?v=1.5-beta1.2-fix2">
+    <link rel="stylesheet" href="style.css?v=combo-mix-1">
 </head>
 
 <body>
@@ -148,7 +148,18 @@
                 </article>
             </section>
 
-            <section class="status-row" aria-label="Status igre">
+            <section class="combo-console" aria-label="COMBO podešavanja">
+<div class="combo-console__brand"><span>WHR / COMBO MIX</span><small>RITAM · BOJA · REFLEKS</small></div>
+<label>EFEKTI<select id="comboFx"><option value="arcade">ARCADE</option><option value="spectacle">SPEKTAKL</option><option value="calm">MIRNO</option></select></label>
+<label>PALETA<select id="comboPalette"><option value="aurora">AURORA</option><option value="solar">SOLAR</option><option value="matrix">MATRIX</option></select></label>
+<button type="button" id="comboPreview">POGLEDAJ COMBO</button>
+</section>
+<section class="combo-hud" aria-label="Niz pogodaka i Overdrive">
+<div class="combo-chain"><span>NIZ POGODAKA</span><strong id="mixChain">0</strong><small id="mixTier">PRVI POGODAK ČEKA TEBE</small></div>
+<div class="combo-charge"><div><span id="mixNext">10 POGODAKA DO OVERDRIVE-A</span><b id="mixBonus">1× POENI</b></div><div class="combo-track"><i id="mixFill"></i></div><small id="mixClock">Pauza zaustavlja bonus · niz nema plafon</small></div>
+<div class="combo-colors"><span>COLOR / MAGIC</span><div id="mixColors" aria-label="Poslednje boje"><i></i><i></i><i></i></div><small>3 različite · +250</small></div>
+</section>
+<section class="status-row" aria-label="Status igre">
                 <div class="status-chip">
                     <span class="status-chip__dot"></span>
                     <span id="statusText">SYSTEM READY</span>
@@ -163,7 +174,11 @@
                 </div>
             </section>
 
-            <section class="game-stage" id="gameStage">
+            <section class="game-stage combo-stage" id="gameStage">
+<div id="comboAtmosphere" aria-hidden="true"><div class="combo-orbit"></div><div class="combo-orbit combo-orbit--two"></div></div>
+<div id="comboBanner" class="combo-banner" aria-live="polite"><small id="mixEyebrow"></small><strong id="mixTitle"></strong><span id="mixSubtitle"></span></div>
+<div id="comboImpact" aria-hidden="true"></div><div id="comboSparks" aria-hidden="true"></div>
+<div id="comboToast" role="status"></div>
                 <canvas
                     class="particle-canvas"
                     id="particleCanvas"
@@ -735,7 +750,7 @@
             <p>
                 WHITE HAT RABBIT STUDIOS
                 <span>//</span>
-                REFLEX TRAINING PROTOCOL
+                COMBO MIX // 3 · 5 · 10 · 34 · ∞
             </p>
 
             <p class="game-footer__signature">
@@ -744,6 +759,7 @@
         </footer>
     </div>
 
-    <script src="script.js?v=1.5-beta1.2-fix2"></script>
+    <script src="script.js?v=combo-mix-1"></script>
 </body>
 </html>
+
